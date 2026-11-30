@@ -4,6 +4,7 @@ import { PlusCircle, MapPin, Loader2, AlertCircle, RefreshCw } from 'lucide-reac
 import { HeroVisual } from './HeroVisual';
 import { RollingText } from './RollingText';
 import { getUserLocation, GeolocationErrorDetails } from '../../utils/geolocation';
+import { trackFindChargersClicked } from '../../utils/analytics';
 
 export const Hero: React.FC = () => {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ export const Hero: React.FC = () => {
   const marqueeNetworks = [...networks, ...networks];
 
   const handleFindNearMe = async () => {
+    trackFindChargersClicked();
     setLocating(true);
     setGeoError(null);
     setLocatingStatus('Requesting location permission...');

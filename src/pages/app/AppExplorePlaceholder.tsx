@@ -22,6 +22,7 @@ import {
   getGoogleMapsDirectionsUrl,
   GeolocationErrorDetails,
 } from '../../utils/geolocation';
+import { trackFindChargersClicked } from '../../utils/analytics';
 
 export const AppExplorePlaceholder: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -165,6 +166,7 @@ export const AppExplorePlaceholder: React.FC = () => {
 
   // Trigger GPS Geolocation
   const handleFindNearMe = async () => {
+    trackFindChargersClicked();
     setLocating(true);
     setGeoError(null);
     setLocatingStatus('Requesting GPS location...');
