@@ -17,7 +17,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 
 export const AppLayout: React.FC = () => {
-  const { user, logout, becomeProvider } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -225,17 +225,11 @@ export const AppLayout: React.FC = () => {
             );
           })}
 
-          {/* Persistent Compact Host Strip */}
-          <button
-            type="button"
-            onClick={() => {
-              if (!user?.isProvider) {
-                becomeProvider();
-              }
-              navigate('/app/list-charger');
-              setMobileMenuOpen(false);
-            }}
-            className="mt-5 w-full px-3.5 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-all flex items-center justify-between gap-3 text-left group cursor-pointer"
+          {/* Persistent Compact Host Strip (navigates only; Host Mode activates upon listing) */}
+          <Link
+            to="/app/list-charger"
+            onClick={() => setMobileMenuOpen(false)}
+            className="mt-5 w-full px-3.5 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-all flex items-center justify-between gap-3 text-left group focus:outline-none"
           >
             <div className="min-w-0">
               <div className="text-xs font-medium text-white flex items-center gap-1.5">
@@ -245,11 +239,11 @@ export const AppLayout: React.FC = () => {
               <div className="text-[11px] text-zinc-400 mt-0.5 truncate">
                 {user?.isProvider
                   ? 'List or manage your charger'
-                  : 'Activate Host Mode · Earn up to ₹22k/mo'}
+                  : 'Earn up to ₹22k/mo · List your wallbox'}
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all flex-shrink-0" />
-          </button>
+          </Link>
         </nav>
 
         {/* User Footer Profile & Logout */}

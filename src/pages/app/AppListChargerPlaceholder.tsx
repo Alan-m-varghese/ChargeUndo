@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 
 export const AppListChargerPlaceholder: React.FC = () => {
   const { user, becomeProvider } = useAuth();
-  const [activatedNotice, setActivatedNotice] = useState(false);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   // Form State
   const [title, setTitle] = useState(user?.name ? `${user.name}'s Fast Wallbox` : 'Kakkanad Villa 7.4kW Type 2 Charger');
@@ -46,13 +46,6 @@ export const AppListChargerPlaceholder: React.FC = () => {
   const [accessNotes, setAccessNotes] = useState(
     'Covered driveway on the right side of the main gate. 24/7 security. EV charging gun hangs on pillar next to the parking spot.'
   );
-  const [savedSuccess, setSavedSuccess] = useState(false);
-
-  const handleActivate = () => {
-    becomeProvider();
-    setActivatedNotice(true);
-    setTimeout(() => setActivatedNotice(false), 4000);
-  };
 
   const handleDetectLocation = () => {
     setLocationDetected(true);
@@ -91,8 +84,16 @@ export const AppListChargerPlaceholder: React.FC = () => {
 
   const handleSaveListing = (e: React.FormEvent) => {
     e.preventDefault();
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 4000);
+    const newlyActivated = !user?.isProvider;
+    if (newlyActivated) {
+      becomeProvider();
+    }
+    setSavedMessage(
+      newlyActivated
+        ? 'Charger listed! Host Mode is now active on your account.'
+        : 'Charger listing saved with photos, location, and contact details.'
+    );
+    setTimeout(() => setSavedMessage(null), 5000);
   };
 
   const inputClass =
@@ -120,46 +121,10 @@ export const AppListChargerPlaceholder: React.FC = () => {
         )}
       </div>
 
-      {activatedNotice && (
+      {savedMessage && (
         <div className="mb-6 p-4 rounded-2xl bg-[#111412] border border-[#8CF06B]/30 text-xs sm:text-sm text-[#8CF06B] flex items-center gap-3">
           <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-          <span>Host capabilities enabled on your account.</span>
-        </div>
-      )}
-
-      {savedSuccess && (
-        <div className="mb-6 p-4 rounded-2xl bg-[#111412] border border-[#8CF06B]/30 text-xs sm:text-sm text-[#8CF06B] flex items-center gap-3">
-          <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-          <span>Listing draft saved with photos, location, and contact details.</span>
-        </div>
-      )}
-
-      {/* Enable host mode callout if not yet provider */}
-      {!user?.isProvider && (
-        <div className="mb-6 p-6 sm:p-8 rounded-[28px] bg-[#111412] border border-white/[0.07] relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#8CF06B] opacity-15 blur-3xl" />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="max-w-xl">
-              <div className="text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-400">
-                Host Onboarding
-              </div>
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-white mt-1.5">
-                Enable Host Capabilities
-              </h2>
-              <p className="text-zinc-400 text-xs sm:text-sm mt-1.5 leading-relaxed">
-                Activate provider mode on your account to register hardware, set custom tariffs, and accept neighbor bookings.
-              </p>
-            </div>
-            <button
-              onClick={handleActivate}
-              className="px-6 py-3 rounded-full bg-[#8CF06B] hover:bg-[#9ef581] text-black font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
-            >
-              <span>Activate Host Mode</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
+          <span>{savedMessage}</span>
         </div>
       )}
 
