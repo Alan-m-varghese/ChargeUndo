@@ -399,35 +399,34 @@ export const AppExplorePlaceholder: React.FC = () => {
 
       {/* Directory Search & Apple Segmented Controls (Single Unified Search Interface) */}
       {!nearbyMode && (
-        <div className="mb-7 space-y-3.5">
-          {/* Full-width breathable Search Input */}
-          <div className="relative">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search station name, city, pincode, or operator (e.g. Kaloor, KSEB, Kozhikode)..."
-              className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-[#121513] border border-white/[0.08] text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-white/25 transition"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white flex items-center justify-center transition"
-                aria-label="Clear search"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
+        <div className="mb-7 space-y-3">
+          {/* Same-Line Search Input + Segmented Control */}
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search station, city, pincode, or operator..."
+                className="w-full h-[46px] pl-11 pr-10 rounded-full bg-[#121513] border border-white/[0.08] text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-white/25 transition"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white flex items-center justify-center transition"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
 
-          {/* Segmented Control Row (Unclipped, full breathing room) */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full overflow-x-auto no-scrollbar max-w-full">
+            <div className="inline-flex items-center gap-1 h-[46px] bg-[#121513] border border-white/[0.08] p-1 rounded-full overflow-x-auto no-scrollbar max-w-full flex-shrink-0 self-start lg:self-auto">
               <button
                 onClick={() => setActiveFilter('all')}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
+                className={`h-full px-4 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
                   activeFilter === 'all'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
@@ -437,7 +436,7 @@ export const AppExplorePlaceholder: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveFilter('fast')}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
+                className={`h-full px-4 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
                   activeFilter === 'fast'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
@@ -447,7 +446,7 @@ export const AppExplorePlaceholder: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveFilter('community')}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
+                className={`h-full px-4 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
                   activeFilter === 'community'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
@@ -458,7 +457,7 @@ export const AppExplorePlaceholder: React.FC = () => {
             </div>
           </div>
 
-          {/* City Filter Pills (Clean single scrollable strip on mobile, single row on desktop) */}
+          {/* City Filter Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur', 'Kollam', 'Kannur', 'Alappuzha', 'Kottayam'].map(
               (city) => {
