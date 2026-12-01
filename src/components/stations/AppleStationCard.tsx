@@ -184,10 +184,10 @@ export const AppleStationCard: React.FC<AppleStationCardProps> = ({
             href={directionsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-9 px-3.5 rounded-full bg-white/[0.07] hover:bg-white text-white hover:text-black border border-white/[0.09] text-xs font-medium flex items-center gap-1.5 transition-all duration-200"
+            className="h-9 px-3.5 rounded-full bg-[#8CF06B] hover:bg-[#9ef581] text-black text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 shadow-sm"
             title="Open directions in Google Maps"
           >
-            <Navigation className="w-3 h-3" />
+            <Navigation className="w-3 h-3 fill-black" />
             <span>Directions</span>
           </a>
         </div>
