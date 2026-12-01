@@ -1,8 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Heart, Navigation, Camera, ExternalLink, ShieldAlert, ShieldCheck, Upload, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  Heart,
+  Navigation,
+  Camera,
+  ExternalLink,
+  Upload,
+  AlertCircle,
+  CheckCircle2,
+  X,
+} from 'lucide-react';
 import { StationRecord, StationImageRecord } from '../../types';
 import { isStationFavourite, toggleFavourite } from '../../utils/favourites';
+import { getGoogleMapsDirectionsUrl } from '../../utils/geolocation';
+import {
+  formatCleanLocation,
+  formatPowerReadout,
+  getVerificationBadgeInfo,
+} from '../../utils/formatStation';
 
 export const AppStationDetailsPlaceholder: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -98,14 +114,28 @@ export const AppStationDetailsPlaceholder: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="p-6 sm:p-10 max-w-5xl mx-auto w-full">
-        <div className="animate-pulse space-y-6">
-          <div className="h-6 w-36 bg-white/[0.04] rounded" />
-          <div className="bg-[#0D100E] border border-white/[0.08] rounded-3xl p-8 space-y-6">
-            <div className="h-8 w-2/3 bg-white/[0.06] rounded" />
-            <div className="h-4 w-1/3 bg-white/[0.04] rounded" />
-            <div className="aspect-[21/9] bg-white/[0.03] rounded-2xl" />
+      <div className="p-4 sm:p-8 max-w-4xl mx-auto w-full space-y-4">
+        <div className="h-5 w-32 bg-white/[0.05] rounded-full animate-pulse" />
+        <div className="bg-[#111412] border border-white/[0.07] rounded-[28px] p-5 sm:p-8 animate-pulse space-y-5">
+          <div className="flex justify-between">
+            <div className="h-3 w-24 bg-white/[0.06] rounded-full" />
+            <div className="h-3 w-20 bg-white/[0.05] rounded-full" />
           </div>
+          <div className="h-8 w-3/4 bg-white/[0.06] rounded-xl" />
+          <div className="h-4 w-1/2 bg-white/[0.04] rounded-lg" />
+          <div className="flex gap-2.5 pt-2">
+            <div className="h-11 flex-1 sm:w-44 sm:flex-none bg-white/[0.06] rounded-full" />
+            <div className="h-11 w-28 bg-white/[0.05] rounded-full" />
+            <div className="h-11 w-11 bg-white/[0.05] rounded-full" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="h-28 bg-[#111412] border border-white/[0.07] rounded-[22px] p-5 animate-pulse"
+            />
+          ))}
         </div>
       </div>
     );
@@ -113,18 +143,23 @@ export const AppStationDetailsPlaceholder: React.FC = () => {
 
   if (error || !station) {
     return (
-      <div className="p-6 sm:p-10 max-w-5xl mx-auto w-full">
-        <Link to="/app/explore" className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white mb-6">
+      <div className="p-4 sm:p-8 max-w-4xl mx-auto w-full">
+        <Link
+          to="/app/explore"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-zinc-400 hover:text-white mb-6 transition"
+        >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Stations</span>
         </Link>
-        <div className="bg-[#0D100E] border border-white/[0.08] rounded-3xl p-10 text-center max-w-md mx-auto my-12">
+        <div className="bg-[#111412] border border-white/[0.07] rounded-[28px] p-8 sm:p-10 text-center max-w-md mx-auto my-8">
           <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
-          <h2 className="text-xl font-bold text-white">Station Not Found</h2>
-          <p className="text-xs text-zinc-400 mt-2 mb-6">{error || 'This station does not exist or has been removed.'}</p>
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-white">Station Not Found</h2>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-2 mb-6">
+            {error || 'This station does not exist or has been removed.'}
+          </p>
           <Link
             to="/app/explore"
-            className="px-6 py-2.5 rounded-full bg-[#8CF06B] text-black text-xs font-semibold"
+            className="inline-flex px-6 py-2.5 rounded-full bg-[#8CF06B] text-black text-xs font-semibold"
           >
             Return to Explore
           </Link>
@@ -134,256 +169,345 @@ export const AppStationDetailsPlaceholder: React.FC = () => {
   }
 
   const approvedPhotos = station.images || [];
-  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${station.latitude},${station.longitude}`;
+  const googleMapsUrl = getGoogleMapsDirectionsUrl(station.latitude, station.longitude);
+  const cleanLocation = formatCleanLocation(station.address, station.city);
+  const power = formatPowerReadout(station.charging_power_kw);
+  const verification = getVerificationBadgeInfo(station.verification_status);
+  const operatorLabel =
+    station.provider_name ||
+    (station.listing_type === 'community' ? 'Community Host' : 'Public Network');
+
+  const uniqueConnectors =
+    station.connectors && station.connectors.length > 0
+      ? Array.from(
+          new Set(
+            station.connectors.map((c) => c.connector_type.trim()).filter(Boolean)
+          )
+        )
+      : ['Type 2 / Socket'];
+
+  const connectorCount = station.connectors?.length || 1;
+  const connectorSummary = uniqueConnectors.join(' · ');
+
+  const availabilityLabel =
+    station.availability_status === 'available'
+      ? 'Available'
+      : station.availability_status === 'in_use'
+      ? 'In use'
+      : station.availability_status === 'offline'
+      ? 'Offline'
+      : 'Status unknown';
 
   return (
-    <div className="p-6 sm:p-10 max-w-5xl mx-auto w-full">
-      {/* Back button */}
-      <Link
-        to="/app/explore"
-        className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white mb-6 transition"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Stations</span>
-      </Link>
+    <div className="p-4 sm:p-8 max-w-4xl mx-auto w-full space-y-4 sm:space-y-5">
+      {/* Top Back Navigation */}
+      <div>
+        <Link
+          to="/app/explore"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-zinc-400 hover:text-white transition"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Stations</span>
+        </Link>
+      </div>
 
-      <div className="bg-[#0D100E] border border-white/[0.08] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden space-y-8">
-        {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 mb-2.5">
-              {station.charging_power_kw && (
-                <span className="text-xs font-mono px-2.5 py-1 rounded bg-[#8CF06B]/15 text-[#8CF06B] border border-[#8CF06B]/30 font-semibold">
-                  {station.charging_power_kw} kW Output
-                </span>
-              )}
-              {station.verification_status === 'verified' ? (
-                <span className="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 font-semibold flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" />
-                  <span>Verified Station</span>
-                </span>
-              ) : (
-                <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" />
-                  <span>Pending Verification</span>
-                </span>
-              )}
-              <span className="text-xs text-zinc-500 font-mono">ID: {station.id}</span>
-            </div>
+      {/* Hero Header Card (Apple Minimalist Hierarchy) */}
+      <div className="relative overflow-hidden rounded-[28px] bg-[#111412] border border-white/[0.07] p-5 sm:p-8">
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full opacity-15 blur-3xl"
+          style={{ background: verification.accentColor }}
+        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              {station.station_name}
-            </h1>
+        {/* Eyebrow: Operator + Verification Status */}
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-zinc-400 truncate">
+            {operatorLabel}
+          </span>
 
-            <div className="flex items-center gap-1.5 text-zinc-400 text-sm mt-2">
-              <MapPin className="w-4 h-4 text-[#8CF06B] flex-shrink-0" />
-              <span>
-                {station.address || `${station.city || 'Kerala'}, India`} &bull; ({station.latitude.toFixed(4)}, {station.longitude.toFixed(4)})
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <button
-              onClick={() => setUploadModalOpen(true)}
-              className="px-4 py-2.5 rounded-2xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs text-zinc-200 font-medium transition flex items-center gap-1.5"
-            >
-              <Upload className="w-3.5 h-3.5 text-[#8CF06B]" />
-              <span>Upload Photo</span>
-            </button>
-
-            <button
-              onClick={handleToggleFavourite}
-              className={`p-3 rounded-2xl border transition cursor-pointer flex items-center justify-center ${
-                isFavourite
-                  ? 'bg-red-500/15 border-red-500/40 text-red-500 hover:bg-red-500/25 shadow-[0_0_15px_rgba(239,68,68,0.25)]'
-                  : 'bg-white/[0.05] border-white/[0.1] hover:bg-white/[0.1] text-zinc-300 hover:text-red-400'
-              }`}
-              title={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
-              aria-label={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
-            >
-              <Heart
-                className={`w-5 h-5 transition-transform duration-200 active:scale-125 ${
-                  isFavourite ? 'fill-red-500 text-red-500' : ''
-                }`}
-              />
-            </button>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 flex-shrink-0">
+            <span
+              className="w-1.5 h-1.5 rounded-full"
+              style={{
+                backgroundColor: verification.dotColor,
+                boxShadow:
+                  station.verification_status === 'verified'
+                    ? `0 0 6px ${verification.dotColor}`
+                    : undefined,
+              }}
+            />
+            <span>{verification.label}</span>
           </div>
         </div>
 
-        {/* Station Photo Gallery (Cloudflare R2 Integration) */}
-        <div>
-          <div className="flex items-center justify-between mb-3 text-xs text-zinc-400">
-            <span className="font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-              <Camera className="w-4 h-4 text-[#8CF06B]" />
-              <span>Verified Station Photos ({approvedPhotos.length})</span>
-            </span>
-            {approvedPhotos.length > 0 && <span className="text-zinc-500">Click thumbnail to inspect</span>}
-          </div>
-
-          {approvedPhotos.length > 0 ? (
-            <div>
-              {/* Large Hero Image */}
-              <div className="aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 relative shadow-2xl">
-                <img
-                  src={activePhoto || approvedPhotos[0].image_url}
-                  alt={station.station_name}
-                  className="w-full h-full object-cover transition-all duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-              </div>
-
-              {/* Thumbnails Row */}
-              {approvedPhotos.length > 1 && (
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3.5 mt-3.5">
-                  {approvedPhotos.map((photo: StationImageRecord) => (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      onClick={() => setActivePhoto(photo.image_url)}
-                      className={`relative aspect-[16/10] rounded-xl overflow-hidden border transition-all ${
-                        activePhoto === photo.image_url
-                          ? 'border-[#8CF06B] ring-2 ring-[#8CF06B]/25'
-                          : 'border-white/10 hover:border-white/30 opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={photo.image_url} alt="" className="w-full h-full object-cover" />
-                      <span className="absolute bottom-1.5 left-2 text-[10px] text-zinc-200 font-mono bg-black/70 px-1 rounded">
-                        {photo.image_source}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            /* Rule 6: Generic Placeholder - never present non-verified photos as real */
-            <div className="aspect-[16/9] sm:aspect-[21/9] rounded-2xl bg-gradient-to-br from-[#121613] via-[#0D100E] to-[#080A09] border border-dashed border-white/15 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
-              <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400 mb-3">
-                <Camera className="w-7 h-7 text-zinc-500" />
-              </div>
-              <h3 className="text-base font-semibold text-white">No verified station photograph yet</h3>
-              <p className="text-xs text-zinc-400 mt-1 max-w-sm">
-                Help other EV drivers navigate this spot by uploading a real photo of the charging gun and parking bay.
-              </p>
-              <button
-                onClick={() => setUploadModalOpen(true)}
-                className="mt-4 px-5 py-2 rounded-full bg-[#8CF06B] hover:bg-[#9ef581] text-black text-xs font-semibold transition flex items-center gap-1.5"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Upload First Photo</span>
-              </button>
-            </div>
-          )}
+        {/* Station Name & Clean Address */}
+        <div className="relative z-10 mt-5">
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-white leading-tight">
+            {station.station_name}
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed">
+            {cleanLocation}
+          </p>
         </div>
 
-        {/* Location & Navigation Bar */}
-        <div className="p-6 rounded-2xl bg-white/[0.025] border border-white/[0.06] flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="text-xs text-zinc-500 uppercase tracking-wider font-mono">Location &amp; Coordinates</div>
-            <div className="text-sm sm:text-base font-semibold text-white">{station.address || `${station.city}, Kerala`}</div>
-            <div className="text-xs text-zinc-400 font-mono">
-              GPS Lat: {station.latitude.toFixed(5)} &bull; Long: {station.longitude.toFixed(5)}
-            </div>
-          </div>
-
+        {/* Action Row: Mobile-first balanced alignment */}
+        <div className="relative z-10 mt-6 flex items-center gap-2.5">
           <a
             href={googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 md:flex-none px-5 py-3 rounded-full bg-[#8CF06B] hover:bg-[#9ef581] text-black text-xs font-semibold transition flex items-center justify-center gap-2"
+            className="flex-1 sm:flex-none h-11 px-5 rounded-full bg-[#8CF06B] hover:bg-[#9ef581] text-black text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
           >
-            <Navigation className="w-3.5 h-3.5" />
-            <span>Navigate with Google Maps</span>
-            <ExternalLink className="w-3 h-3 ml-0.5" />
+            <Navigation className="w-3.5 h-3.5 fill-black" />
+            <span>Directions</span>
           </a>
+
+          <button
+            type="button"
+            onClick={() => setUploadModalOpen(true)}
+            className="h-11 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-xs sm:text-sm text-zinc-200 font-medium transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5 text-[#8CF06B]" />
+            <span>Add Photo</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleFavourite}
+            className={`w-11 h-11 rounded-full border transition cursor-pointer flex items-center justify-center flex-shrink-0 ${
+              isFavourite
+                ? 'bg-red-500/15 border-red-500/40 text-red-400 hover:bg-red-500/25'
+                : 'bg-white/[0.05] border-white/[0.08] hover:bg-white/[0.1] text-zinc-300 hover:text-white'
+            }`}
+            title={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
+            aria-label={isFavourite ? 'Remove from favourites' : 'Save to favourites'}
+          >
+            <Heart
+              className={`w-4 h-4 transition-transform duration-200 active:scale-125 ${
+                isFavourite ? 'fill-red-400 text-red-400' : ''
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* 2x2 / 4-Column Apple Metric Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="rounded-[22px] bg-[#111412] border border-white/[0.07] p-4 sm:p-5 flex flex-col justify-between min-h-[112px]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-400">
+            Peak Output
+          </span>
+          <div className="mt-3">
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-white tabular-nums">
+                {power.value}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-zinc-400">
+                {power.unit}
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-500 mt-0.5 truncate">
+              {station.listing_type === 'official' ? 'Public corridor' : 'Private host'}
+            </p>
+          </div>
         </div>
 
-        {/* Station Specs Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
-            <div className="text-xs text-zinc-500 uppercase tracking-wider">Tariff Rate</div>
-            <div className="text-xl font-bold text-white mt-1.5">
-              {station.price !== null ? `₹${station.price}` : station.pricing_type === 'free' ? 'Free' : 'Unavailable'}
+        <div className="rounded-[22px] bg-[#111412] border border-white/[0.07] p-4 sm:p-5 flex flex-col justify-between min-h-[112px]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-400">
+            Tariff
+          </span>
+          <div className="mt-3">
+            <div className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-white">
+              {station.price !== null
+                ? `₹${station.price}`
+                : station.pricing_type === 'free'
+                ? 'Free'
+                : 'Not listed'}
             </div>
-            <div className="text-xs text-zinc-400 mt-0.5">
-              {station.pricing_type === 'free' ? 'Public free charging' : 'per kWh'}
-            </div>
+            <p className="text-[11px] text-zinc-500 mt-0.5 truncate">
+              {station.price !== null
+                ? 'per kWh'
+                : station.pricing_type === 'free'
+                ? 'Public free access'
+                : 'Check at station'}
+            </p>
           </div>
+        </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
-            <div className="text-xs text-zinc-500 uppercase tracking-wider">Peak Output</div>
-            <div className="text-xl font-bold text-[#8CF06B] mt-1.5">
-              {station.charging_power_kw ? `${station.charging_power_kw} kW` : 'Standard'}
+        <div className="rounded-[22px] bg-[#111412] border border-white/[0.07] p-4 sm:p-5 flex flex-col justify-between min-h-[112px]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-400">
+            Connectors
+          </span>
+          <div className="mt-3 min-w-0">
+            <div className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-white">
+              {connectorCount} {connectorCount === 1 ? 'Port' : 'Ports'}
             </div>
-            <div className="text-xs text-zinc-400 mt-0.5">{station.listing_type === 'official' ? 'Public Corridors' : 'Private Wallbox'}</div>
+            <p className="text-[11px] text-zinc-400 mt-0.5 truncate" title={connectorSummary}>
+              {connectorSummary}
+            </p>
           </div>
+        </div>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
-            <div className="text-xs text-zinc-500 uppercase tracking-wider">Connectors</div>
-            <div className="text-xl font-bold text-white mt-1.5">
-              {station.connectors?.length || 1} Guns
-            </div>
-            <div className="text-xs text-zinc-400 mt-0.5 truncate">
-              {station.connectors?.map((c) => c.connector_type).join(', ') || 'Type 2 / Socket'}
-            </div>
-          </div>
-
-          <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.05]">
-            <div className="text-xs text-zinc-500 uppercase tracking-wider">Operating Hours</div>
-            <div className="text-xl font-bold text-white mt-1.5">
+        <div className="rounded-[22px] bg-[#111412] border border-white/[0.07] p-4 sm:p-5 flex flex-col justify-between min-h-[112px]">
+          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-400">
+            Schedule
+          </span>
+          <div className="mt-3 min-w-0">
+            <div className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-white truncate">
               {station.operating_hours || '24/7'}
             </div>
-            <div className="text-xs text-emerald-400 mt-0.5 flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              <span>Standard Schedule</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Data Source & Audit Attribution */}
-        <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.04] text-xs font-mono text-zinc-400 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            SOURCE: <span className="text-white uppercase">{station.source_name}</span> &bull; REF:{' '}
-            <span className="text-zinc-500">{station.source_id || station.id}</span>
-          </div>
-          <div>
-            LAST UPDATED: <span className="text-zinc-300">{new Date(station.last_updated_at).toLocaleDateString()}</span>
+            <p className="text-[11px] text-zinc-500 mt-0.5 truncate">
+              {availabilityLabel}
+            </p>
           </div>
         </div>
       </div>
 
+      {/* Verified Station Photos Section */}
+      {approvedPhotos.length > 0 ? (
+        <div className="rounded-[28px] bg-[#111412] border border-white/[0.07] p-4 sm:p-6 space-y-3.5">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-400 flex items-center gap-1.5">
+              <Camera className="w-3.5 h-3.5 text-[#8CF06B]" />
+              <span>Verified Photos ({approvedPhotos.length})</span>
+            </span>
+            {approvedPhotos.length > 1 && (
+              <span className="text-[11px] text-zinc-500">Tap to preview</span>
+            )}
+          </div>
+
+          <div className="aspect-[16/10] sm:aspect-[21/9] rounded-2xl overflow-hidden bg-zinc-950 border border-white/[0.06] relative">
+            <img
+              src={activePhoto || approvedPhotos[0].image_url}
+              alt={station.station_name}
+              className="w-full h-full object-cover transition-all duration-300"
+            />
+          </div>
+
+          {approvedPhotos.length > 1 && (
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              {approvedPhotos.map((photo: StationImageRecord) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  onClick={() => setActivePhoto(photo.image_url)}
+                  className={`relative aspect-[16/10] rounded-xl overflow-hidden border transition-all ${
+                    activePhoto === photo.image_url
+                      ? 'border-[#8CF06B] ring-2 ring-[#8CF06B]/25'
+                      : 'border-white/10 hover:border-white/30 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={photo.image_url} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Compact Apple Empty Photo Row (Keeps specs above the fold on mobile) */
+        <div className="rounded-[22px] bg-[#111412] border border-white/[0.07] p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-zinc-400 flex-shrink-0">
+              <Camera className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-medium text-white">No station photos yet</div>
+              <p className="text-xs text-zinc-400 truncate">
+                Upload a photo of the charger or parking bay
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setUploadModalOpen(true)}
+            className="px-4 py-2 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white text-xs font-medium transition flex-shrink-0 cursor-pointer"
+          >
+            Upload
+          </button>
+        </div>
+      )}
+
+      {/* Location & GPS Coordinates Card */}
+      <div className="rounded-[22px] bg-[#111412] border border-white/[0.07] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1 min-w-0">
+          <div className="text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-400">
+            Location &amp; GPS
+          </div>
+          <div className="text-sm font-medium text-white leading-snug">
+            {cleanLocation}
+          </div>
+          <div className="text-xs text-zinc-500 tabular-nums">
+            {station.latitude.toFixed(5)}° N, {station.longitude.toFixed(5)}° E
+          </div>
+        </div>
+
+        <a
+          href={googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-white/[0.07] hover:bg-white text-white hover:text-black border border-white/[0.09] text-xs font-medium transition flex items-center justify-center gap-2 flex-shrink-0"
+        >
+          <span>Open in Google Maps</span>
+          <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      </div>
+
+      {/* Quiet Source Attribution Footnote */}
+      <div className="px-2 pt-1 text-[11px] text-zinc-500 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <span className="truncate">
+          Source: {station.source_name === 'openstreetmap' ? 'OpenStreetMap' : station.source_name.replace(/_/g, ' ').toUpperCase()} · {station.source_id || station.id}
+        </span>
+        <span className="flex-shrink-0">
+          Updated {new Date(station.last_updated_at).toLocaleDateString()}
+        </span>
+      </div>
+
       {/* Upload Photo Modal */}
       {uploadModalOpen && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0D100E] border border-white/10 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative">
-            <h3 className="text-lg font-bold text-white">Upload Station Photo</h3>
-            <p className="text-xs text-zinc-400 mt-1 mb-6">
-              Photos are published once reviewed and approved by an administrator.
-            </p>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-[#111412] border border-white/[0.1] rounded-t-[28px] sm:rounded-[28px] p-6 sm:p-8 max-w-md w-full shadow-2xl relative">
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <h3 className="text-lg font-semibold tracking-[-0.02em] text-white">
+                  Upload Station Photo
+                </h3>
+                <p className="text-xs text-zinc-400 mt-1">
+                  Photos are published after review by an administrator.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setUploadModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white flex items-center justify-center transition"
+                aria-label="Close modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
             <form onSubmit={handleUploadPhoto} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                  Select Photo (JPG, PNG, WebP &bull; Max 5MB)
+                <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-2">
+                  Select Photo (JPG, PNG, WebP · Max 5MB)
                 </label>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
                   required
-                  className="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-white/10 file:text-white file:font-semibold hover:file:bg-white/20"
+                  className="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-white/10 file:text-white file:font-medium hover:file:bg-white/20"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider mb-2">
                   Uploader Role
                 </label>
                 <select
                   value={uploadSource}
                   onChange={(e) => setUploadSource(e.target.value as any)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-[#8CF06B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white text-xs focus:outline-none focus:border-white/25"
                 >
                   <option value="community">Community Driver</option>
                   <option value="provider">Host / Station Owner</option>
@@ -403,21 +527,21 @@ export const AppStationDetailsPlaceholder: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-4">
+              <div className="flex items-center justify-end gap-2 pt-3">
                 <button
                   type="button"
                   onClick={() => setUploadModalOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs text-zinc-400 hover:text-white transition"
+                  className="px-4 py-2.5 rounded-full text-xs text-zinc-400 hover:text-white transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={uploading || !uploadFile}
-                  className="px-5 py-2.5 rounded-xl bg-[#8CF06B] hover:bg-[#9ef581] text-black font-semibold text-xs transition disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-full bg-[#8CF06B] hover:bg-[#9ef581] text-black font-semibold text-xs transition disabled:opacity-50 flex items-center gap-1.5"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>{uploading ? 'Uploading...' : 'Upload Photograph'}</span>
+                  <span>{uploading ? 'Uploading...' : 'Upload Photo'}</span>
                 </button>
               </div>
             </form>
