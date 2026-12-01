@@ -69,66 +69,65 @@ export const CommunityCharging: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Breathable Earnings Preview Card (Preserving Exact Layout with Generous Spacing) */}
+          {/* Right Column: Apple-Style Earnings Preview Card */}
           <div className="lg:col-span-6">
-            <div className="bg-[#111613] border border-white/[0.08] rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-              
-              {/* Header */}
-              <div className="pb-5 sm:pb-6 border-b border-white/[0.07]">
-                <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <div className="relative overflow-hidden rounded-[28px] bg-[#111412] border border-white/[0.07] p-7 sm:p-10 shadow-2xl">
+              <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#8CF06B] opacity-20 blur-3xl" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+
+              {/* Eyebrow & Live Status */}
+              <div className="relative z-10 flex items-center justify-between gap-4">
+                <span className="text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">
                   Estimated Monthly Earnings
-                </h3>
+                </span>
+                <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#8CF06B] shadow-[0_0_8px_#8CF06B]" />
+                  <span>0% Early Host Fee</span>
+                </div>
               </div>
 
-              {/* Earnings Big Number: Breathable margins */}
-              <div className="my-8 sm:my-10 text-center sm:text-left">
-                <div className="text-3xl xs:text-4xl sm:text-5xl font-black text-white tracking-tight flex flex-wrap items-baseline justify-center sm:justify-start gap-2">
-                  <span>₹8,500</span>
-                  <span className="text-zinc-400 text-lg sm:text-xl font-normal">to ₹22,000</span>
-                  <span className="text-xs sm:text-sm text-zinc-500 font-mono">/ mo</span>
+              {/* Hero Earnings Figure */}
+              <div className="relative z-10 my-8 sm:my-10">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="text-4xl sm:text-5xl font-semibold tracking-[-0.04em] text-white tabular-nums">
+                    ₹8,500 – ₹22,000
+                  </span>
+                  <span className="text-sm sm:text-base font-medium text-zinc-400">
+                    / mo
+                  </span>
                 </div>
                 <p className="text-xs sm:text-sm text-zinc-400 mt-3 leading-relaxed">
-                  Based on 3 to 5 daily charging sessions using standard 7.4 kW or 11 kW AC Wallboxes.
+                  Based on 3 to 5 daily charging sessions using standard 7.4 kW or 11 kW Type 2 wallboxes.
                 </p>
               </div>
 
-              {/* Feature Cards Inside: Spacious padding & gap */}
-              <div className="grid grid-cols-2 gap-3.5 sm:gap-4 mb-5 sm:mb-6">
-                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.025] border border-white/[0.06]">
-                  <span className="text-[11px] sm:text-xs text-zinc-500 font-mono uppercase tracking-wider block mb-1.5">
-                    PAYOUT
+              {/* Clean Sub-Metric Cards */}
+              <div className="relative z-10 grid grid-cols-2 gap-3.5 sm:gap-4 mb-6">
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                  <span className="text-[11px] font-medium text-zinc-400 block">
+                    Payout
                   </span>
-                  <p className="text-sm sm:text-base font-semibold text-white">
+                  <p className="text-sm sm:text-base font-semibold text-white mt-1.5">
                     Instant UPI Direct
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.025] border border-white/[0.06]">
-                  <span className="text-[11px] sm:text-xs text-zinc-500 font-mono uppercase tracking-wider block mb-1.5">
-                    COMMISSION
+                <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
+                  <span className="text-[11px] font-medium text-zinc-400 block">
+                    Compatibility
                   </span>
-                  <p className="text-sm sm:text-base font-semibold text-[#8CF06B]">
-                    0% Early Host Fee
+                  <p className="text-sm sm:text-base font-semibold text-white mt-1.5">
+                    3.3 – 22 kW AC
                   </p>
                 </div>
               </div>
 
-              {/* Host Compatibility Specifications: Breathable padding & line-height */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#080B09] border border-white/[0.05] text-xs sm:text-sm text-zinc-400 mb-8 sm:mb-10">
-                <div className="font-mono text-[11px] sm:text-xs text-zinc-500 uppercase tracking-wider mb-2">
-                  HARDWARE COMPATIBILITY
-                </div>
-                <p className="leading-relaxed">
-                  Compatible with standard 3.3 kW (16A socket), 7.4 kW, 11 kW, and 22 kW Type 2 wallboxes installed in home driveways, villas, and commercial parking.
-                </p>
-              </div>
-
-              {/* Bottom Minimal Bar */}
-              <div className="pt-5 sm:pt-6 border-t border-white/[0.07] flex items-center justify-between">
+              {/* Bottom Minimal Action Bar */}
+              <div className="relative z-10 pt-5 sm:pt-6 border-t border-white/[0.06] flex items-center justify-between">
                 <span className="text-xs sm:text-sm text-zinc-400">Setup takes under 5 mins</span>
                 <Link
                   to="/app/list-charger"
-                  className="text-xs sm:text-sm font-semibold text-[#8CF06B] hover:text-[#a5fa8a] flex items-center gap-1.5 group transition-colors"
+                  className="text-xs sm:text-sm font-medium text-[#8CF06B] hover:text-[#a5fa8a] flex items-center gap-1.5 group transition-colors"
                 >
                   <span>Start listing</span>
                   <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
