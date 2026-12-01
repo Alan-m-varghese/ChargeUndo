@@ -3,26 +3,22 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Search,
   MapPin,
-  ArrowRight,
   Plus,
-  Camera,
   Zap,
   RefreshCw,
   AlertCircle,
-  Navigation,
   Loader2,
   X,
   Info,
-  Heart,
 } from 'lucide-react';
 import { StationRecord, NearbyStationRecord, getStoredVehicles, Vehicle } from '../../types';
 import { getStoredFavourites, toggleFavourite } from '../../utils/favourites';
 import {
   getUserLocation,
-  getGoogleMapsDirectionsUrl,
   GeolocationErrorDetails,
 } from '../../utils/geolocation';
 import { trackFindChargersClicked } from '../../utils/analytics';
+import { AppleStationCard } from '../../components/stations/AppleStationCard';
 
 export const AppExplorePlaceholder: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -248,12 +244,12 @@ export const AppExplorePlaceholder: React.FC = () => {
   return (
     <div className="p-4 sm:p-8 max-w-7xl mx-auto w-full">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-white">
             Explore Charging Stations
           </h1>
-          <p className="text-zinc-400 text-xs sm:text-sm mt-1">
+          <p className="text-zinc-400 text-xs sm:text-sm mt-1.5">
             {nearbyMode && userLocation
               ? `Displaying charging stations within ${radiusKm} km of ${userLocation.label}.`
               : 'Browse public fast corridors and neighborhood host wallboxes across Kerala.'}
@@ -261,10 +257,10 @@ export const AppExplorePlaceholder: React.FC = () => {
         </div>
 
         {/* Action Controls - Perfectly aligned single row */}
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
+        <div className="flex items-center gap-2.5 flex-shrink-0">
           <Link
             to="/app/list-charger"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-200 hover:text-white text-xs sm:text-sm font-semibold transition whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-200 hover:text-white text-xs sm:text-sm font-medium transition whitespace-nowrap"
           >
             <Plus className="w-4 h-4 text-zinc-400" />
             <span>List Charger</span>
@@ -275,7 +271,7 @@ export const AppExplorePlaceholder: React.FC = () => {
             disabled={locating}
             className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
               nearbyMode && userLocation?.label.includes('Current Location')
-                ? 'bg-[#8CF06B] text-black shadow-[0_0_20px_rgba(140,240,107,0.35)]'
+                ? 'bg-[#8CF06B] text-black shadow-[0_0_20px_rgba(140,240,107,0.3)]'
                 : 'bg-[#8CF06B] hover:bg-[#9ef581] text-black'
             } disabled:opacity-50`}
             title="Detect GPS location and discover nearest stations"
@@ -292,8 +288,8 @@ export const AppExplorePlaceholder: React.FC = () => {
 
       {/* Geolocation Loading Indicator */}
       {locating && (
-        <div className="mb-6 p-4 rounded-2xl bg-[#8CF06B]/10 border border-[#8CF06B]/30 flex items-center justify-between text-xs font-mono text-[#8CF06B]">
-          <div className="flex items-center gap-2.5">
+        <div className="mb-6 p-4 rounded-2xl bg-[#121513] border border-[#8CF06B]/25 flex items-center justify-between text-xs text-[#8CF06B]">
+          <div className="flex items-center gap-2.5 font-medium">
             <Loader2 className="w-4 h-4 animate-spin text-[#8CF06B]" />
             <span>{locatingStatus}</span>
           </div>
@@ -315,7 +311,7 @@ export const AppExplorePlaceholder: React.FC = () => {
                 {geoError.canRetry && (
                   <button
                     onClick={handleFindNearMe}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold transition flex items-center gap-1.5"
+                    className="px-3.5 py-1.5 rounded-full bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-medium transition flex items-center gap-1.5"
                   >
                     <RefreshCw className="w-3 h-3" />
                     <span>Try GPS Again</span>
@@ -323,7 +319,7 @@ export const AppExplorePlaceholder: React.FC = () => {
                 )}
                 <button
                   onClick={() => setGeoError(null)}
-                  className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition"
+                  className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-medium transition"
                 >
                   Dismiss
                 </button>
@@ -335,27 +331,27 @@ export const AppExplorePlaceholder: React.FC = () => {
 
       {/* Nearby Active Banner (Only displayed when Nearby Mode is active) */}
       {nearbyMode && userLocation && (
-        <div className="mb-6 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-[#0D100E] border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-lg">
+        <div className="mb-6 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl bg-[#121513] border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#8CF06B] shadow-[0_0_10px_rgba(140,240,107,0.7)] animate-pulse flex-shrink-0" />
+            <div className="w-2 h-2 rounded-full bg-[#8CF06B] shadow-[0_0_10px_rgba(140,240,107,0.7)] animate-pulse flex-shrink-0" />
             <div className="flex items-center gap-2 text-xs sm:text-sm truncate">
               <span className="text-zinc-400">Near</span>
               <span className="text-white font-semibold truncate">{userLocation.label}</span>
-              <span className="text-zinc-600 hidden sm:inline">•</span>
-              <span className="text-xs text-zinc-400 hidden sm:inline">Ranked by distance & reliability</span>
+              <span className="text-zinc-600 hidden sm:inline">·</span>
+              <span className="text-xs text-zinc-400 hidden sm:inline">Ranked by distance &amp; reliability</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap flex-shrink-0">
-            {/* Segmented radius controls */}
-            <div className="flex items-center bg-black/50 p-1 rounded-xl border border-white/[0.06]">
+            {/* Apple-style Segmented Radius Controls */}
+            <div className="flex items-center bg-white/[0.04] p-1 rounded-full border border-white/[0.07]">
               {[5, 10, 25, 50].map((r) => (
                 <button
                   key={r}
                   onClick={() => handleRadiusChange(r)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition ${
                     radiusKm === r
-                      ? 'bg-[#8CF06B] text-black shadow-sm'
+                      ? 'bg-white text-black shadow-sm'
                       : 'text-zinc-400 hover:text-white'
                   }`}
                   title={`Search within ${r} km`}
@@ -375,10 +371,10 @@ export const AppExplorePlaceholder: React.FC = () => {
                     fetchNearbyStations(userLocation.latitude, userLocation.longitude, radiusKm, nextState ? userVehicle : null);
                   }
                 }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition flex items-center gap-1.5 whitespace-nowrap ${
                   filterByVehicle
-                    ? 'bg-[#8CF06B]/20 text-[#8CF06B] border border-[#8CF06B]/40 font-semibold'
-                    : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.06]'
+                    ? 'bg-[#8CF06B]/15 text-[#8CF06B] border border-[#8CF06B]/35 font-semibold'
+                    : 'bg-white/[0.04] text-zinc-400 hover:text-white border border-white/[0.07]'
                 }`}
                 title={`Prioritize ${userVehicle.connectorType} chargers for ${userVehicle.name}`}
               >
@@ -391,7 +387,7 @@ export const AppExplorePlaceholder: React.FC = () => {
             {/* Clear / Show All Stations button */}
             <button
               onClick={handleResetToAllStations}
-              className="px-3 py-1.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] transition flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition flex items-center gap-1.5 whitespace-nowrap"
               title="Clear nearby filter and show all stations"
             >
               <X className="w-3.5 h-3.5" />
@@ -401,100 +397,117 @@ export const AppExplorePlaceholder: React.FC = () => {
         </div>
       )}
 
-      {/* Directory Search & Filter Tabs (Single Unified Search Interface) */}
+      {/* Directory Search & Apple Segmented Controls (Single Unified Search Interface) */}
       {!nearbyMode && (
-        <div className="mb-6 space-y-3">
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search station name, city, pincode, or operator (e.g. Kaloor, KSEB, Kozhikode)..."
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-[#0D100E] border border-white/[0.1] text-white text-sm focus:outline-none focus:border-[#8CF06B] transition"
-              />
-            </div>
+        <div className="mb-7 space-y-3.5">
+          {/* Full-width breathable Search Input */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-zinc-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search station name, city, pincode, or operator (e.g. Kaloor, KSEB, Kozhikode)..."
+              className="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-[#121513] border border-white/[0.08] text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-white/25 transition"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-400 hover:text-white flex items-center justify-center transition"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          {/* Segmented Control & Quick City Pills Row */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full overflow-x-auto no-scrollbar max-w-full self-start">
               <button
                 onClick={() => setActiveFilter('all')}
-                className={`px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
                   activeFilter === 'all'
-                    ? 'bg-[#8CF06B] text-black font-semibold shadow-sm'
-                    : 'bg-[#0D100E] border border-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 All Stations ({totalCount})
               </button>
               <button
                 onClick={() => setActiveFilter('fast')}
-                className={`px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
                   activeFilter === 'fast'
-                    ? 'bg-[#8CF06B] text-black font-semibold shadow-sm'
-                    : 'bg-[#0D100E] border border-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Public Corridors
               </button>
               <button
                 onClick={() => setActiveFilter('community')}
-                className={`px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium transition whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
                   activeFilter === 'community'
-                    ? 'bg-[#8CF06B] text-black font-semibold shadow-sm'
-                    : 'bg-[#0D100E] border border-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-white text-black shadow-sm'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Community Hosts
               </button>
             </div>
-          </div>
 
-          {/* Quick Popular City Filter Chips */}
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-zinc-500 font-mono text-[11px] mr-1">POPULAR:</span>
-            {['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur', 'Kollam', 'Kannur', 'Alappuzha', 'Kottayam'].map(
-              (city) => {
-                const isSelected = searchQuery.toLowerCase() === city.toLowerCase();
-                return (
-                  <button
-                    key={city}
-                    onClick={() => handleHubClick(city)}
-                    className={`px-2.5 py-1 rounded-lg text-xs transition ${
-                      isSelected
-                        ? 'bg-[#8CF06B] text-black font-semibold'
-                        : 'bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.05]'
-                    }`}
-                  >
-                    {city}
-                  </button>
-                );
-              }
-            )}
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="text-xs text-zinc-400 hover:text-white ml-2 flex items-center gap-1 underline underline-offset-2"
-              >
-                <X className="w-3 h-3" />
-                <span>Clear search</span>
-              </button>
-            )}
+            {/* Minimal City Filter Chips */}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur', 'Kollam', 'Kannur', 'Alappuzha', 'Kottayam'].map(
+                (city) => {
+                  const isSelected = searchQuery.toLowerCase() === city.toLowerCase();
+                  return (
+                    <button
+                      key={city}
+                      onClick={() => handleHubClick(city)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
+                        isSelected
+                          ? 'bg-white text-black'
+                          : 'bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.06]'
+                      }`}
+                    >
+                      {city}
+                    </button>
+                  );
+                }
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* Loading Skeletons */}
       {loading && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="bg-[#0D100E] border border-white/[0.06] rounded-3xl overflow-hidden p-6 animate-pulse space-y-4">
-              <div className="aspect-[16/10] bg-white/[0.03] rounded-2xl" />
-              <div className="h-5 bg-white/[0.05] rounded w-3/4" />
-              <div className="h-4 bg-white/[0.03] rounded w-1/2" />
-              <div className="flex gap-2">
-                <div className="h-6 w-16 bg-white/[0.04] rounded" />
-                <div className="h-6 w-20 bg-white/[0.04] rounded" />
+            <div
+              key={i}
+              className="bg-[#121513] border border-white/[0.07] rounded-[28px] p-6 sm:p-7 min-h-[268px] animate-pulse flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between">
+                <div className="h-3 w-24 bg-white/[0.06] rounded-full" />
+                <div className="h-3 w-16 bg-white/[0.05] rounded-full" />
+              </div>
+              <div className="space-y-2.5 my-6">
+                <div className="h-6 bg-white/[0.06] rounded-lg w-3/4" />
+                <div className="h-4 bg-white/[0.04] rounded-lg w-1/2" />
+              </div>
+              <div className="flex items-end justify-between">
+                <div className="space-y-2">
+                  <div className="h-8 w-20 bg-white/[0.06] rounded-lg" />
+                  <div className="h-3 w-28 bg-white/[0.04] rounded-full" />
+                </div>
+                <div className="flex gap-1.5">
+                  <div className="w-9 h-9 rounded-full bg-white/[0.05]" />
+                  <div className="w-9 h-9 rounded-full bg-white/[0.05]" />
+                  <div className="w-9 h-9 rounded-full bg-white/[0.05]" />
+                </div>
               </div>
             </div>
           ))}
@@ -580,205 +593,28 @@ export const AppExplorePlaceholder: React.FC = () => {
       {/* Station Cards Grid */}
       {!loading && !error && stations.length > 0 && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
             <span>
-              {stations.length} {nearbyMode ? `Nearby Stations (within ${radiusKm} km)` : 'Charging Stations'}
+              {stations.length} {nearbyMode ? `nearby stations within ${radiusKm} km` : 'charging stations'}
             </span>
             {nearbyMode && (
-              <span className="hidden sm:flex text-[11px] font-mono text-zinc-500 normal-case items-center gap-1">
+              <span className="hidden sm:flex text-[11px] text-zinc-500 items-center gap-1">
                 <Info className="w-3 h-3 text-[#8CF06B]" />
-                <span>Ranked by distance, compatibility & power</span>
+                <span>Ranked by distance, compatibility &amp; power</span>
               </span>
             )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {stations.map((st) => {
-              const station = st as NearbyStationRecord;
-              const hasPhotos = !!station.cover_image_url;
-              const photoCount = station.images?.length || (hasPhotos ? 1 : 0);
-              const powerDisplay = station.charging_power_kw ? `${station.charging_power_kw} kW` : 'Standard AC';
-              const directionsUrl = getGoogleMapsDirectionsUrl(station.latitude, station.longitude);
-
-              return (
-                <div
-                  key={station.id}
-                  className="bg-[#0D100E] border border-white/[0.08] rounded-3xl overflow-hidden hover:border-white/20 transition-all group flex flex-col justify-between shadow-xl"
-                >
-                  <div>
-                    {/* Station Photo Banner */}
-                    <div className="relative aspect-[16/10] overflow-hidden bg-zinc-950 select-none">
-                      {hasPhotos ? (
-                        <img
-                          src={station.cover_image_url!}
-                          alt={station.station_name}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#121613] via-[#0D100E] to-[#080A09] text-center p-6 border-b border-white/[0.06]">
-                          <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-500 group-hover:text-[#8CF06B] group-hover:border-[#8CF06B]/30 transition-colors mb-2">
-                            <Zap className="w-5 h-5" />
-                          </div>
-                          <span className="text-xs font-medium text-zinc-400">No verified photograph yet</span>
-                          <span className="text-[10px] text-zinc-600 font-mono mt-0.5">Community photos welcome</span>
-                        </div>
-                      )}
-
-                      {/* Dark Gradient Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0D100E] via-transparent to-black/60 pointer-events-none" />
-
-                      {/* Top-Left: Power Rating Badge */}
-                      <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[11px] font-mono text-[#8CF06B] font-semibold">
-                        <Zap className="w-3 h-3" />
-                        <span>{powerDisplay}</span>
-                      </div>
-
-                      {/* Top-Right: Distance Badge or Photo Count */}
-                      <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                        {station.distance_km !== undefined && (
-                          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#8CF06B] text-black text-[11px] font-bold font-mono shadow-md">
-                            <MapPin className="w-3 h-3 text-black" />
-                            <span>{station.distance_km < 1 ? `${Math.round(station.distance_km * 1000)} m` : `${station.distance_km.toFixed(1)} km`}</span>
-                          </div>
-                        )}
-
-                        <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 text-[10px] text-zinc-300 font-mono">
-                          <Camera className="w-3 h-3 text-zinc-400" />
-                          <span>{photoCount}</span>
-                        </div>
-                      </div>
-
-                      {/* Bottom overlay: City & Recommendation Badge */}
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
-                        <div className="flex items-center gap-1.5 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#8CF06B] flex-shrink-0" />
-                          <span className="truncate font-medium">{station.city || 'Kerala, India'}</span>
-                        </div>
-
-                        {station.recommendation_badge ? (
-                          <span className="text-[10px] font-mono font-bold text-black bg-[#8CF06B] px-2 py-0.5 rounded shadow flex-shrink-0 ml-2">
-                            {station.recommendation_badge}
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-mono text-zinc-400 bg-black/60 px-2 py-0.5 rounded border border-white/10 flex-shrink-0 ml-2">
-                            {station.source_name === 'openstreetmap' ? 'OSM' : station.source_name.toUpperCase()}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Card Content Area */}
-                    <div className="p-6">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-semibold text-white tracking-tight leading-snug group-hover:text-[#8CF06B] transition-colors">
-                          {station.station_name}
-                        </h3>
-                      </div>
-
-                      <div className="text-xs text-zinc-400 mt-1 line-clamp-1">
-                        {station.address || `${station.city}, Kerala`}
-                      </div>
-
-                      {/* Recommendation Reason explanation */}
-                      {station.recommendation_reason && (
-                        <div className="text-[11px] font-mono text-[#8CF06B] mt-2 flex items-center gap-1 bg-[#8CF06B]/10 px-2.5 py-1 rounded-lg border border-[#8CF06B]/20">
-                          <span>★ {station.recommendation_reason}</span>
-                        </div>
-                      )}
-
-                      {station.provider_name && (
-                        <div className="text-[11px] font-mono text-zinc-400 mt-2">
-                          Operator: <span className="text-zinc-200">{station.provider_name}</span>
-                        </div>
-                      )}
-
-                      {/* Connectors Pills */}
-                      <div className="flex flex-wrap gap-1.5 mt-3.5">
-                        {station.connectors && station.connectors.length > 0 ? (
-                          station.connectors.map((c) => {
-                            const isMatch = userVehicle?.connectorType && c.connector_type.toLowerCase().includes(userVehicle.connectorType.toLowerCase().slice(0, 3));
-                            return (
-                              <span
-                                key={c.id}
-                                className={`text-[11px] px-2.5 py-0.5 rounded-lg font-mono ${
-                                  isMatch
-                                    ? 'bg-[#8CF06B]/20 text-[#8CF06B] border border-[#8CF06B]/40 font-semibold'
-                                    : 'bg-white/[0.04] border border-white/[0.06] text-zinc-300'
-                                }`}
-                              >
-                                {c.connector_type} {c.power_kw ? `(${c.power_kw}kW)` : ''}
-                              </span>
-                            );
-                          })
-                        ) : (
-                          <span className="text-[11px] px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-white/[0.06] text-zinc-500 font-mono">
-                            Type 2 / Socket
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Price & Dual Action Row (View Details + Get Directions) */}
-                  <div className="px-6 pb-6 pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between border-t border-white/[0.06] mt-2 gap-3">
-                    <div>
-                      <div className="text-base font-bold text-white tracking-tight">
-                        {station.price !== null
-                          ? `₹${station.price} / kWh`
-                          : station.pricing_type === 'free'
-                          ? 'Free Charging'
-                          : 'Rate Unavailable'}
-                      </div>
-                      <div className="text-xs text-zinc-500 font-mono mt-0.5">
-                        {station.operating_hours || '24/7 Hours'}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {/* Favourite toggle button */}
-                      <button
-                        onClick={() => toggleFavourite(station)}
-                        className={`p-2 rounded-xl border transition cursor-pointer flex items-center justify-center ${
-                          favouriteIds.has(station.id)
-                            ? 'bg-red-500/15 border-red-500/40 text-red-500 shadow-sm'
-                            : 'bg-white/[0.05] border-white/[0.1] text-zinc-400 hover:text-red-400'
-                        }`}
-                        title={favouriteIds.has(station.id) ? 'Remove from favourites' : 'Save to favourites'}
-                        aria-label="Toggle favourite"
-                      >
-                        <Heart
-                          className={`w-4 h-4 ${
-                            favouriteIds.has(station.id) ? 'fill-red-500 text-red-500' : ''
-                          }`}
-                        />
-                      </button>
-
-                      {/* View Details Link */}
-                      <Link
-                        to={`/app/stations/${station.id}`}
-                        className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-semibold transition flex items-center justify-center gap-1.5"
-                      >
-                        <span>Details</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-
-                      {/* Get Directions Link (External Google Maps Navigation) */}
-                      <a
-                        href={directionsUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[#8CF06B] hover:bg-[#9ef581] text-black text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm"
-                        title="Open turn-by-turn navigation in Google Maps"
-                      >
-                        <Navigation className="w-3.5 h-3.5 fill-black" />
-                        <span>Directions</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {stations.map((st) => (
+              <AppleStationCard
+                key={st.id}
+                station={st}
+                isFavourite={favouriteIds.has(st.id)}
+                onToggleFavourite={() => toggleFavourite(st)}
+                userVehicle={userVehicle}
+              />
+            ))}
           </div>
         </div>
       )}

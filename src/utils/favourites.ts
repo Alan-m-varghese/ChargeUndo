@@ -1,7 +1,7 @@
 // src/utils/favourites.ts
 // Charging Station Favourites Management and Local Persistence
 
-import { StationRecord } from '../types';
+import { ListingType, PricingType, StationRecord } from '../types';
 
 export interface FavouriteStation {
   id: string;
@@ -14,6 +14,11 @@ export interface FavouriteStation {
   longitude: number;
   cover_image_url?: string | null;
   verification_status?: string;
+  listing_type?: ListingType;
+  price?: number | null;
+  pricing_type?: PricingType;
+  operating_hours?: string;
+  connectors?: StationRecord['connectors'];
   added_at: string;
 }
 
@@ -50,7 +55,9 @@ export function isStationFavourite(stationId: string): boolean {
  * Toggles a station in favourites.
  * Returns true if now favourited, false if removed.
  */
-export function toggleFavourite(station: StationRecord | FavouriteStation): boolean {
+export function toggleFavourite(
+  station: StationRecord | FavouriteStation
+): boolean {
   try {
     const favourites = getStoredFavourites();
     const index = favourites.findIndex((item) => item.id === station.id);
@@ -75,6 +82,11 @@ export function toggleFavourite(station: StationRecord | FavouriteStation): bool
         longitude: station.longitude,
         cover_image_url: station.cover_image_url || null,
         verification_status: station.verification_status,
+        listing_type: station.listing_type,
+        price: station.price ?? null,
+        pricing_type: station.pricing_type,
+        operating_hours: station.operating_hours,
+        connectors: station.connectors,
         added_at: new Date().toISOString(),
       };
       updated = [entry, ...favourites];
