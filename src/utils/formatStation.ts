@@ -142,16 +142,26 @@ export function formatStationSpecLine(station: {
   pricing_type?: string | null;
   operating_hours?: string | null;
 }): string {
-  const connectorLabel =
+  const uniqueConnectors =
     station.connectors && station.connectors.length > 0
-      ? station.connectors
-          .slice(0, 2)
-          .map((c) => c.connector_type)
-          .join(' · ')
-      : 'Type 2 / Socket';
+      ? Array.from(
+          new Set(
+            station.connectors
+              .map((c) => c.connector_type.trim())
+              .filter(Boolean)
+          )
+        ).slice(0, 2)
+      : ['Type 2 / Socket'];
 
-  const tariff = formatTariffSummary(station.price, station.pricing_type);
-  return `${connectorLabel} · ${tariff}`;
+  const parts = [uniqueConnectors.join(' · ')];
+
+  if (station.price !== null && station.price !== undefined) {
+    parts.push(`₹${station.price}/kWh`);
+  } else if (station.pricing_type === 'free') {
+    parts.push('Free');
+  }
+
+  return parts.join(' · ');
 }
 
 export function formatDistanceLabel(station: { distance_km?: number | null }): string | null {

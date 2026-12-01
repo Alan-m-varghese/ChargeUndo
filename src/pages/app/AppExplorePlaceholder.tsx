@@ -488,25 +488,24 @@ export const AppExplorePlaceholder: React.FC = () => {
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="bg-[#121513] border border-white/[0.07] rounded-[28px] p-6 sm:p-7 min-h-[268px] animate-pulse flex flex-col justify-between"
+              className="bg-[#111412] border border-white/[0.07] rounded-[24px] p-6 min-h-[212px] animate-pulse flex flex-col justify-between"
             >
               <div className="flex items-center justify-between">
                 <div className="h-3 w-24 bg-white/[0.06] rounded-full" />
-                <div className="h-3 w-16 bg-white/[0.05] rounded-full" />
+                <div className="h-3 w-14 bg-white/[0.05] rounded-full" />
               </div>
-              <div className="space-y-2.5 my-6">
-                <div className="h-6 bg-white/[0.06] rounded-lg w-3/4" />
-                <div className="h-4 bg-white/[0.04] rounded-lg w-1/2" />
+              <div className="space-y-2 my-5">
+                <div className="h-5 bg-white/[0.06] rounded-lg w-3/4" />
+                <div className="h-3.5 bg-white/[0.04] rounded-lg w-1/2" />
               </div>
               <div className="flex items-end justify-between">
                 <div className="space-y-2">
-                  <div className="h-8 w-20 bg-white/[0.06] rounded-lg" />
+                  <div className="h-7 w-20 bg-white/[0.06] rounded-lg" />
                   <div className="h-3 w-28 bg-white/[0.04] rounded-full" />
                 </div>
                 <div className="flex gap-1.5">
                   <div className="w-9 h-9 rounded-full bg-white/[0.05]" />
-                  <div className="w-9 h-9 rounded-full bg-white/[0.05]" />
-                  <div className="w-9 h-9 rounded-full bg-white/[0.05]" />
+                  <div className="w-24 h-9 rounded-full bg-white/[0.05]" />
                 </div>
               </div>
             </div>
