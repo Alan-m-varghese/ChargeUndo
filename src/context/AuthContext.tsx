@@ -19,6 +19,7 @@ interface AuthContextType {
   register: (data: RegisterData) => Promise<{ success: boolean; error?: string }>;
   logout: () => void;
   becomeProvider: () => void;
+  setProviderMode: (enabled: boolean) => void;
   switchRole: (role: UserRole) => void;
 }
 
@@ -293,21 +294,41 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     persistSession(null);
   };
 
-  // Activate provider mode for an EV owner
-  const becomeProvider = () => {
+  // Enable or disable Host/Provider mode for the active user
+  const setProviderMode = (enabled: boolean) => {
     if (!user) return;
+    const baseRoles: UserRole[] = user.isAdmin ? ['ev_owner', 'admin'] : ['ev_owner'];
+    const roles: UserRole[] = enabled
+      ? Array.from(new Set<UserRole>([...baseRoles, 'provider']))
+      : baseRoles;
+
+    const primaryRole: UserRole = user.isAdmin
+      ? 'admin'
+      : enabled
+      ? 'provider'
+      : 'ev_owner';
+
     const updatedUser: User = {
       ...user,
-      isProvider: true,
-      roles: user.roles.includes('provider') ? user.roles : [...user.roles, 'provider'],
+      isProvider: enabled,
+      primaryRole,
+      roles,
     };
 
-    // Update in stored accounts
     const accounts = getStoredAccounts();
     const updatedAccounts = accounts.map((a) => (a.id === user.id ? { ...a, ...updatedUser } : a));
     saveStoredAccounts(updatedAccounts);
 
-    persistSession(updatedUser);
+    const useLocalStorage =
+      typeof window === 'undefined' ||
+      !!localStorage.getItem(SESSION_STORAGE_KEY) ||
+      !sessionStorage.getItem(SESSION_STORAGE_KEY);
+    persistSession(updatedUser, useLocalStorage);
+  };
+
+  // Activate provider mode for an EV owner
+  const becomeProvider = () => {
+    setProviderMode(true);
   };
 
   // Switch role for admin/testing
@@ -356,6 +377,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         register,
         logout,
         becomeProvider,
+        setProviderMode,
         switchRole,
       }}
     >
