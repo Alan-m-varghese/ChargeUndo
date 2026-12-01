@@ -225,29 +225,31 @@ export const AppLayout: React.FC = () => {
             );
           })}
 
-          {/* Compact Host Callout Strip */}
-          {!user?.isProvider && (
-            <button
-              type="button"
-              onClick={() => {
+          {/* Persistent Compact Host Strip */}
+          <button
+            type="button"
+            onClick={() => {
+              if (!user?.isProvider) {
                 becomeProvider();
-                navigate('/app/list-charger');
-                setMobileMenuOpen(false);
-              }}
-              className="mt-5 w-full px-3.5 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-all flex items-center justify-between gap-3 text-left group cursor-pointer"
-            >
-              <div className="min-w-0">
-                <div className="text-xs font-medium text-white flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8CF06B] flex-shrink-0" />
-                  <span>Own a charger?</span>
-                </div>
-                <div className="text-[11px] text-zinc-400 mt-0.5 truncate">
-                  Activate Host Mode · Earn up to ₹22k/mo
-                </div>
+              }
+              navigate('/app/list-charger');
+              setMobileMenuOpen(false);
+            }}
+            className="mt-5 w-full px-3.5 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-all flex items-center justify-between gap-3 text-left group cursor-pointer"
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-medium text-white flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#8CF06B] flex-shrink-0" />
+                <span>{user?.isProvider ? 'Host Mode Active' : 'Own a charger?'}</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all flex-shrink-0" />
-            </button>
-          )}
+              <div className="text-[11px] text-zinc-400 mt-0.5 truncate">
+                {user?.isProvider
+                  ? 'List or manage your charger'
+                  : 'Activate Host Mode · Earn up to ₹22k/mo'}
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+          </button>
         </nav>
 
         {/* User Footer Profile & Logout */}
