@@ -225,36 +225,28 @@ export const AppLayout: React.FC = () => {
             );
           })}
 
-          {/* Apple-style Minimalist Host Callout */}
+          {/* Compact Host Callout Strip */}
           {!user?.isProvider && (
-            <div className="mt-6 mx-0.5 p-4 rounded-[22px] bg-[#121513] border border-white/[0.07] relative overflow-hidden group">
-              <div className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#8CF06B] opacity-15 group-hover:opacity-25 blur-2xl transition-opacity duration-500" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-zinc-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8CF06B]" />
-                  <span>Host Earnings</span>
+            <button
+              type="button"
+              onClick={() => {
+                becomeProvider();
+                navigate('/app/list-charger');
+                setMobileMenuOpen(false);
+              }}
+              className="mt-5 w-full px-3.5 py-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.07] transition-all flex items-center justify-between gap-3 text-left group cursor-pointer"
+            >
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-white flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#8CF06B] flex-shrink-0" />
+                  <span>Own a charger?</span>
                 </div>
-                <div className="text-sm font-semibold tracking-[-0.01em] text-white mt-2">
-                  Own a charger?
+                <div className="text-[11px] text-zinc-400 mt-0.5 truncate">
+                  Activate Host Mode · Earn up to ₹22k/mo
                 </div>
-                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                  Earn up to ₹22,000/mo sharing your home wallbox.
-                </p>
-                <button
-                  onClick={() => {
-                    becomeProvider();
-                    navigate('/app/list-charger');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="mt-3 w-full py-2 px-3 rounded-full bg-white/[0.07] hover:bg-[#8CF06B] text-white hover:text-black text-xs font-medium transition-all duration-200 flex items-center justify-center gap-1 cursor-pointer"
-                >
-                  <span>Activate Host Mode</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
               </div>
-            </div>
+              <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all flex-shrink-0" />
+            </button>
           )}
         </nav>
 
