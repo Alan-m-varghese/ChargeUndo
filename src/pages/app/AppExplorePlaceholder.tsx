@@ -422,12 +422,12 @@ export const AppExplorePlaceholder: React.FC = () => {
             )}
           </div>
 
-          {/* Segmented Control & Quick City Pills Row */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full overflow-x-auto no-scrollbar max-w-full self-start">
+          {/* Segmented Control Row (Unclipped, full breathing room) */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] p-1 rounded-full overflow-x-auto no-scrollbar max-w-full">
               <button
                 onClick={() => setActiveFilter('all')}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
                   activeFilter === 'all'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
@@ -437,7 +437,7 @@ export const AppExplorePlaceholder: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveFilter('fast')}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
                   activeFilter === 'fast'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
@@ -447,7 +447,7 @@ export const AppExplorePlaceholder: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveFilter('community')}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
                   activeFilter === 'community'
                     ? 'bg-white text-black shadow-sm'
                     : 'text-zinc-400 hover:text-white'
@@ -456,28 +456,28 @@ export const AppExplorePlaceholder: React.FC = () => {
                 Community Hosts
               </button>
             </div>
+          </div>
 
-            {/* Minimal City Filter Chips */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              {['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur', 'Kollam', 'Kannur', 'Alappuzha', 'Kottayam'].map(
-                (city) => {
-                  const isSelected = searchQuery.toLowerCase() === city.toLowerCase();
-                  return (
-                    <button
-                      key={city}
-                      onClick={() => handleHubClick(city)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
-                        isSelected
-                          ? 'bg-white text-black'
-                          : 'bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.06]'
-                      }`}
-                    >
-                      {city}
-                    </button>
-                  );
-                }
-              )}
-            </div>
+          {/* City Filter Pills (Clean single scrollable strip on mobile, single row on desktop) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {['Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Thrissur', 'Kollam', 'Kannur', 'Alappuzha', 'Kottayam'].map(
+              (city) => {
+                const isSelected = searchQuery.toLowerCase() === city.toLowerCase();
+                return (
+                  <button
+                    key={city}
+                    onClick={() => handleHubClick(city)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition whitespace-nowrap flex-shrink-0 ${
+                      isSelected
+                        ? 'bg-white text-black'
+                        : 'bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.06]'
+                    }`}
+                  >
+                    {city}
+                  </button>
+                );
+              }
+            )}
           </div>
         </div>
       )}
